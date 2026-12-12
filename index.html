@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HealthSafe – digital clinic queue (prototype)</title>
+<meta name="description" content="Clickable prototype of HealthSafe, a digital queue system for private clinics: patient app, reception dashboard, doctor portal and waiting-room display. Sample data only.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EFED}
+a{color:#0E7A68}a:hover{color:#0B6555}
+button{font:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+input,textarea{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #5FC4AE;outline-offset:2px}
+.hs-side{flex:0 0 236px}
+@media (max-width:760px){.hs-side{flex:1 1 100%}}
+.hs-t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.hs-t th{background:#F4F7F6;color:#5A6B66;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.hs-t th,.hs-t td{border-bottom:1px solid #EAF0EE;padding:12px 14px;text-align:left;vertical-align:middle}
+.hs-t tbody tr:last-child td{border-bottom:none}
+</style>
+</head>
+<body>
+<div id="app"><p style="font-family: system-ui, sans-serif; padding: 24px; color: #33433F">Loading the HealthSafe prototype…</p><noscript><p style="font-family: system-ui, sans-serif; padding: 0 24px">This prototype needs JavaScript turned on.</p></noscript></div>
+
+<!-- The prototype's screens. Rendered by js/dc-lite.js with values from js/healthsafe.js. -->
+<script type="text/x-template" id="hs-template">
+<div style="min-height: 100vh; background: #E9EFED; color: #0F1F1C; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+
+<div style="background: #0F1F1C; color: #DDE7E4">
+<div style="max-width: 1440px; margin: 0 auto; padding: 8px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px">
+<div style="flex: 1 1 260px; display: flex; align-items: center; gap: 10px; min-width: 0">
+<span style="font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #0F1F1C; background: #8FE3CF; padding: 4px 8px; border-radius: 6px">Prototype</span>
+<h1 style="margin: 0; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 15px; font-weight: 800; color: #FFFFFF">HealthSafe</h1>
+<span style="font-size: 13px; color: #A9BDB7">Sample data · nothing is saved</span>
+</div>
+<div role="group" aria-label="View as" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px; background: #1C3430; border-radius: 12px">
+<sc-for list="{{ viewTabs }}" as="vt" hint-placeholder-count="4">
+<button onClick="{{ vt.go }}" aria-pressed="{{ vt.pressed }}" style="min-height: 44px; padding: 0 14px; border-radius: 9px; border: none; font-size: 13px; font-weight: 600; background: {{ vt.bg }}; color: {{ vt.fg }}">{{ vt.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ showPhoneToggle }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ togglePhone }}" aria-pressed="{{ phonePressed }}" style="min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #2E4A45; background: transparent; color: #DDE7E4; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px">
+<span style="width: 34px; height: 20px; border-radius: 999px; background: {{ switchTrack }}; display: flex; align-items: center; padding: 2px; box-sizing: border-box; justify-content: {{ switchJustify }}"><span style="width: 16px; height: 16px; border-radius: 999px; background: #FFFFFF"></span></span>
+Patient phone alongside
+</button>
+</sc-if>
+<button onClick="{{ resetDemo }}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #2E4A45; background: transparent; color: #DDE7E4; font-size: 13px; font-weight: 600">Reset demo</button>
+</div>
+</div>
+
+<main style="max-width: 1440px; margin: 0 auto; padding: 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; justify-content: {{ mainJustify }}">
+
+<sc-if value="{{ showPhone }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Patient app" style="flex: 0 1 390px; max-width: 100%; min-width: 0">
+<div style="position: relative; height: 860px; border: 9px solid #0F1F1C; border-radius: 46px; background: #F4F7F6; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; box-shadow: 0 30px 60px -30px rgba(15,31,28,0.55)">
+
+<sc-if value="{{ showBanner }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; z-index: 3; top: 10px; left: 10px; right: 10px; background: rgba(15,31,28,0.96); color: #FFFFFF; border-radius: 18px; padding: 12px 4px 12px 12px; display: flex; gap: 10px; align-items: flex-start; box-shadow: 0 16px 32px -14px rgba(0,0,0,0.6)">
+<span style="flex: none; width: 32px; height: 32px; border-radius: 9px; background: {{ bannerIconBg }}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ bannerIsApp }}" hint-placeholder-val="{{ true }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"></path><path d="M12 8.5v6M9 11.5h6"></path></svg>
+</sc-if>
+<sc-if value="{{ bannerIsChat }}" hint-placeholder-val="{{ false }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>
+</sc-if>
+</span>
+<button onClick="{{ openBanner }}" style="flex: 1; min-width: 0; text-align: left; background: none; border: none; color: #FFFFFF; padding: 0">
+<span style="display: block; font-size: 12px; font-weight: 600; color: #A9C9C1">{{ bannerTitle }} · now</span>
+<span style="display: block; font-size: 14px; line-height: 1.35; margin-top: 2px">{{ bannerText }}</span>
+</button>
+<button onClick="{{ dismissBanner }}" aria-label="Dismiss notification" style="flex: none; width: 44px; height: 44px; margin: -10px 0; background: none; border: none; color: #A9C9C1; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+</sc-if>
+
+<div style="flex: none; min-height: 64px; padding: 12px 14px; box-sizing: border-box; background: #FFFFFF; border-bottom: 1px solid #E6EDEA; display: flex; align-items: center; gap: 8px">
+<sc-if value="{{ pShowBack }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ pGoBack }}" aria-label="Back" style="flex: none; width: 44px; height: 44px; margin-left: -6px; border: none; border-radius: 12px; background: #F1F5F4; color: #0F1F1C; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{ pShowLogo }}" hint-placeholder-val="{{ true }}">
+<span style="flex: none; width: 36px; height: 36px; border-radius: 11px; background: #0C2B27; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FE3CF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"></path><path d="M12 8.5v6M9 11.5h6"></path></svg>
+</span>
+</sc-if>
+<span style="flex: 1; min-width: 0; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ pTitle }}</span>
+</div>
+
+<div id="hs-phone-scroll" ref="{{ phoneRef }}" style="flex: 1; overflow-y: auto; padding: 16px 16px 24px">
+
+<sc-if value="{{ pIsHome }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div>
+<p style="margin: 0; font-size: 13px; font-weight: 700; color: #0E7A68">Digital clinic queue</p>
+<h2 style="margin: 4px 0 0; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 23px; line-height: 1.2; font-weight: 800">Join the queue, then wait wherever you like.</h2>
+</div>
+<div style="position: relative">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6B66" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 15px"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+<input type="search" aria-label="Search clinics" placeholder="Search clinics" value="{{ pSearch }}" onChange="{{ onPSearch }}" style="width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 14px 0 42px; border-radius: 14px; border: 1px solid #D3DED9; background: #FFFFFF; font-size: 15px; color: #0F1F1C">
+</div>
+<sc-if value="{{ hasMyActive }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ openMyTicket }}" style="width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 16px; border-radius: 18px; border: none; background: #0C2B27; color: #FFFFFF">
+<span style="display: flex; flex-direction: column"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #8FE3CF">Your ticket</span><span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 28px; font-weight: 800; line-height: 1.1">{{ myLabel }}</span></span>
+<span style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.35"><span style="display: block; font-weight: 700">{{ myStatusLabel }}</span><span style="display: block; color: #A9CFC5">{{ myClinicName }}</span></span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-if>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">Clinics</h3>
+<span style="font-size: 12px; color: #5A6B66">{{ clinicCountText }}</span>
+</div>
+<sc-if value="{{ noClinicMatch }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: #5A6B66">No clinic matches your search.</p>
+</sc-if>
+<sc-for list="{{ clinicCards }}" as="c" hint-placeholder-count="3">
+<button onClick="{{ c.open }}" style="width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px; border-radius: 16px; border: 1px solid #E0E8E5; background: #FFFFFF; color: #0F1F1C; box-shadow: 0 1px 2px rgba(15,31,28,0.05)">
+<span style="flex: none; width: 46px; height: 46px; border-radius: 13px; background: #E2F2EE; color: #0E7A68; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 15px">{{ c.initials }}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 700; font-size: 15px">{{ c.name }}</span>
+<span style="font-size: 12.5px; color: #5A6B66">{{ c.address }}</span>
+<span style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px">
+<span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E4F4EA; color: #17663A"><span style="width: 6px; height: 6px; border-radius: 999px; background: #1F9D55"></span>{{ c.onDutyText }}</span>
+<span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E9F0FD; color: #1E4FA8">{{ c.waitingText }}</span>
+</span>
+</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ pIsClinic }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E0E8E5; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="flex: none; width: 52px; height: 52px; border-radius: 15px; background: #E2F2EE; color: #0E7A68; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 17px">{{ pClinicInitials }}</span>
+<div style="min-width: 0">
+<h2 style="margin: 0; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 18px; line-height: 1.25; font-weight: 800">{{ pClinicName }}</h2>
+<span style="display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 12px; font-weight: 600; color: #17663A"><span style="width: 6px; height: 6px; border-radius: 999px; background: #1F9D55"></span>{{ pDutyText }}</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #33433F">
+<span style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A6B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>{{ pClinicAddress }}</span>
+<span style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A6B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>{{ pClinicPhone }}</span>
+</div>
+<sc-if value="{{ hasNowServing }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 12px; border-top: 1px solid #EDF2F0">
+<span style="font-size: 12px; font-weight: 700; color: #5A6B66; margin-right: 2px">Now serving</span>
+<sc-for list="{{ nowServing }}" as="ns" hint-placeholder-count="2">
+<span style="font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 8px; background: #FFF1DC; color: #8A4506">{{ ns.label }} · {{ ns.room }}</span>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<h3 style="margin: 4px 0 0; font-size: 15px; font-weight: 700">How would you like to queue?</h3>
+<button onClick="{{ pickGeneral }}" style="width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 16px; border-radius: 18px; border: 2px solid #0E7A68; background: #E2F2EE; color: #0F1F1C">
+<span style="flex: none; width: 42px; height: 42px; border-radius: 12px; background: #0E7A68; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 800; font-size: 15px">Any available doctor</span>
+<span style="font-size: 13px; color: #33433F">General queue: you see the first doctor who is free.</span>
+<span style="font-size: 12.5px; font-weight: 700; color: #0B6555; margin-top: 3px">{{ generalWaitingText }}</span>
+</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+<h3 style="margin: 4px 0 0; font-size: 15px; font-weight: 700">Or choose your doctor</h3>
+<sc-if value="{{ noDoctorChoices }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: #5A6B66">This clinic hasn't listed its doctors yet.</p>
+</sc-if>
+<sc-for list="{{ doctorChoices }}" as="d" hint-placeholder-count="3">
+<button onClick="{{ d.open }}" style="width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px; border-radius: 16px; border: 1px solid #E0E8E5; background: #FFFFFF; color: #0F1F1C; opacity: {{ d.opacity }}">
+<span style="flex: none; width: 44px; height: 44px; border-radius: 999px; background: {{ d.avatarBg }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 700; font-size: 14px">{{ d.initials }}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 700; font-size: 14.5px">{{ d.name }}</span>
+<span style="font-size: 12.5px; color: #5A6B66">{{ d.specialty }} · {{ d.hoursText }}</span>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px">
+<span style="font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: {{ d.bg }}; color: {{ d.fg }}">{{ d.statusLabel }}</span>
+<span style="font-size: 12px; font-weight: 600; color: #33433F">{{ d.waitingText }}</span>
+</span>
+</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ pIsDoctor }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E0E8E5; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px">
+<span style="width: 72px; height: 72px; border-radius: 999px; background: {{ pd.avatarBg }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 24px">{{ pd.initials }}</span>
+<h2 style="margin: 6px 0 0; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 20px; font-weight: 800">{{ pd.name }}</h2>
+<span style="font-size: 13.5px; color: #33433F">{{ pd.specialty }} · {{ pd.room }}</span>
+<span style="font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: {{ pd.bg }}; color: {{ pd.fg }}">{{ pd.statusLabel }}</span>
+<div style="align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; padding-top: 12px; border-top: 1px solid #EDF2F0">
+<div><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 19px; font-weight: 800">{{ pd.queueText }}</div><div style="font-size: 12px; color: #5A6B66">In queue</div></div>
+<div style="border-left: 1px solid #EDF2F0; border-right: 1px solid #EDF2F0"><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 19px; font-weight: 800">{{ pd.estValue }}</div><div style="font-size: 12px; color: #5A6B66">Est. wait (min)</div></div>
+<div><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 19px; font-weight: 800">{{ pd.yearsText }}</div><div style="font-size: 12px; color: #5A6B66">Experience</div></div>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E0E8E5; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 14px; font-weight: 700">About</h3>
+<p style="margin: 0; font-size: 14px; color: #33433F">{{ pd.bio }}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ pd.languages }}" as="lg" hint-placeholder-count="2">
+<span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #EEF3F1; color: #33433F">{{ lg.name }}</span>
+</sc-for>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E0E8E5; border-radius: 18px; padding: 14px 16px">
+<h3 style="margin: 0 0 8px; font-size: 14px; font-weight: 700">Working hours</h3>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ pd.schedule }}" as="sd" hint-placeholder-count="7">
+<li style="display: flex; justify-content: space-between; gap: 8px; padding: 7px 8px; border-radius: 8px; font-size: 13.5px; background: {{ sd.bg }}; font-weight: {{ sd.weight }}"><span>{{ sd.day }}</span><span style="color: {{ sd.color }}">{{ sd.hours }}</span></li>
+</sc-for>
+</ul>
+<p style="margin: 8px 0 0; font-size: 12.5px; color: #5A6B66">{{ pd.breakText }}</p>
+</div>
+<sc-if value="{{ pd.canJoin }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ pd.join }}" style="min-height: 54px; border-radius: 16px; border: none; background: #0E7A68; color: #FFFFFF; font-weight: 700; font-size: 16px; box-shadow: 0 10px 20px -12px rgba(14,122,104,0.8)">{{ pd.joinLabel }}</button>
+</sc-if>
+<sc-if value="{{ pd.cantJoin }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 12px 14px; border-radius: 14px; background: #EEF0F2; color: #374151; font-size: 13.5px">{{ pd.name }} isn't seeing patients today. You can join the general queue instead.</p>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ pIsDetails }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div>
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0E7A68">Last step</p>
+<h2 style="margin: 4px 0 0; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 23px; font-weight: 800">Your details</h2>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E0E8E5">
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 12px; color: #5A6B66">Joining</span><span style="display: block; font-weight: 700; font-size: 14.5px">{{ choiceTitle }}</span><span style="display: block; font-size: 12.5px; color: #5A6B66">{{ choiceSub }}</span></span>
+<button onClick="{{ changeChoice }}" style="flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #D3DED9; background: #FFFFFF; color: #0E7A68; font-size: 13px; font-weight: 700">Change</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="p-name" style="font-size: 14px; font-weight: 600">Full name</label>
+<input id="p-name" type="text" autocomplete="name" value="{{ pName }}" onChange="{{ onPName }}" placeholder="As on your IC or passport" style="min-height: 50px; padding: 0 14px; border-radius: 14px; border: 1px solid #A9B9B3; font-size: 16px; color: #0F1F1C; background: #FFFFFF; box-sizing: border-box; width: 100%">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="p-phone" style="font-size: 14px; font-weight: 600">Phone number</label>
+<input id="p-phone" type="tel" autocomplete="tel" value="{{ pPhone }}" onChange="{{ onPPhone }}" placeholder="e.g. 012-345 6789" style="min-height: 50px; padding: 0 14px; border-radius: 14px; border: 1px solid #A9B9B3; font-size: 16px; color: #0F1F1C; background: #FFFFFF; box-sizing: border-box; width: 100%">
+</div>
+<div role="group" aria-label="Reason for visit" style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600">Reason for visit <span style="font-weight: 400; color: #5A6B66">· helps the doctor prepare</span></span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ reasonChips }}" as="rc" hint-placeholder-count="6">
+<button onClick="{{ rc.pick }}" aria-pressed="{{ rc.pressed }}" style="min-height: 44px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid {{ rc.bd }}; background: {{ rc.bg }}; color: {{ rc.fg }}">{{ rc.label }}</button>
+</sc-for>
+</div>
+<label for="p-note" style="font-size: 13px; color: #33433F">Anything else the doctor should know? (optional)</label>
+<input id="p-note" type="text" value="{{ pNote }}" onChange="{{ onPNote }}" placeholder="e.g. Fever since yesterday" style="min-height: 46px; padding: 0 14px; border-radius: 14px; border: 1px solid #A9B9B3; font-size: 15px; color: #0F1F1C; background: #FFFFFF; box-sizing: border-box; width: 100%">
+</div>
+<div role="group" aria-label="Where are you now?" style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Where are you now?</span>
+<sc-for list="{{ locationChoices }}" as="lc" hint-placeholder-count="3">
+<button onClick="{{ lc.pick }}" aria-pressed="{{ lc.pressed }}" style="width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; text-align: left; border: 2px solid {{ lc.bd }}; background: {{ lc.bg }}; color: #0F1F1C">
+<span style="flex: none; width: 18px; height: 18px; border-radius: 999px; box-sizing: border-box; border: 2px solid {{ lc.ring }}; background: {{ lc.fill }}; box-shadow: inset 0 0 0 3px #FFFFFF"></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">{{ lc.label }}</span><span style="display: block; font-size: 12.5px; color: #5A6B66">{{ lc.sub }}</span></span>
+</button>
+</sc-for>
+</div>
+<div role="group" aria-label="Send me updates by" style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600">Send me updates by</span>
+<sc-for list="{{ channelChoices }}" as="ch" hint-placeholder-count="3">
+<button onClick="{{ ch.pick }}" aria-pressed="{{ ch.pressed }}" style="width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; text-align: left; border: 2px solid {{ ch.bd }}; background: {{ ch.bg }}; color: #0F1F1C">
+<span style="flex: none; width: 18px; height: 18px; border-radius: 999px; box-sizing: border-box; border: 2px solid {{ ch.ring }}; background: {{ ch.fill }}; box-shadow: inset 0 0 0 3px #FFFFFF"></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">{{ ch.label }}</span><span style="display: block; font-size: 12.5px; color: #5A6B66">{{ ch.sub }}</span></span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ hasPError }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; font-size: 14px; font-weight: 600; color: #A8231F">{{ pError }}</p>
+</sc-if>
+<button onClick="{{ joinAsPatient }}" style="min-height: 54px; border-radius: 16px; border: none; background: #0E7A68; color: #FFFFFF; font-weight: 700; font-size: 16px; box-shadow: 0 10px 20px -12px rgba(14,122,104,0.8)">Get my queue number</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ pIsTicket }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="border-radius: 22px; overflow: hidden; background: #FFFFFF; border: 1px solid #E0E8E5; box-shadow: 0 14px 30px -20px rgba(15,31,28,0.5)">
+<div style="background: #0C2B27; color: #FFFFFF; padding: 16px 18px 20px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 13px; font-weight: 600; color: #A9CFC5; min-width: 0">{{ tk.clinicName }}</span>
+<span style="flex: none; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: {{ tk.bg }}; color: {{ tk.fg }}">{{ tk.statusLabel }}</span>
+</div>
+<span style="margin-top: 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #8FE3CF">Queue number</span>
+<span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 66px; font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; white-space: nowrap">{{ tk.label }}</span>
+<span style="margin-top: 4px; font-size: 13px; color: #D2E9E2">{{ tk.queueType }}</span>
+</div>
+<div style="border-top: 2px dashed #D3DED9; margin: 0 16px"></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px 6px 14px; text-align: center">
+<div><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 22px; font-weight: 800">{{ tk.aheadText }}</div><div style="font-size: 12px; color: #5A6B66">Ahead of you</div></div>
+<div style="border-left: 1px solid #EDF2F0; border-right: 1px solid #EDF2F0"><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 22px; font-weight: 800">{{ tk.placeText }}</div><div style="font-size: 12px; color: #5A6B66">Your place</div></div>
+<div><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 22px; font-weight: 800">{{ tk.estValue }}</div><div style="font-size: 12px; color: #5A6B66">Est. wait (min)</div></div>
+</div>
+<sc-if value="{{ tk.showEstNote }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; padding: 0 16px 14px; font-size: 12px; color: #5A6B66; text-align: center">{{ tk.estNote }}</p>
+</sc-if>
+</div>
+<div role="status" style="border-radius: 16px; padding: 14px 16px; background: {{ tk.msgBg }}; color: {{ tk.msgFg }}">
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 17px">{{ tk.headline }}</div>
+<div style="font-size: 14px; margin-top: 2px">{{ tk.subline }}</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E0E8E5; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 14px; font-weight: 700">Your visit</h3>
+<div style="font-size: 13.5px"><span style="color: #5A6B66">Reason: </span>{{ tk.reasonText }}</div>
+<sc-if value="{{ tk.showLoc }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px"><span style="color: #5A6B66">Where you are:</span><span style="font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: {{ tk.locBg }}; color: {{ tk.locFg }}">{{ tk.locText }}</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ tk.locButtons }}" as="lb" hint-placeholder-count="2">
+<button onClick="{{ lb.go }}" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #CFDBD6; background: #FFFFFF; color: #0B6555; font-size: 13.5px; font-weight: 700">{{ lb.label }}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; color: #5A6B66">The clinic sees this, so staff know whether to wait for you when your number is called.</p>
+</sc-if>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E0E8E5; border-radius: 18px; padding: 14px 16px 4px">
+<h3 style="margin: 0 0 12px; font-size: 14px; font-weight: 700">Progress</h3>
+<ol style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ tk.timeline }}" as="tl" hint-placeholder-count="4">
+<li style="display: flex; gap: 12px">
+<span style="flex: none; display: flex; flex-direction: column; align-items: center; width: 16px">
+<span style="width: 16px; height: 16px; border-radius: 999px; box-sizing: border-box; background: {{ tl.dot }}; border: 3px solid {{ tl.ring }}"></span>
+<span style="flex: 1; width: 2px; min-height: 16px; background: {{ tl.line }}"></span>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 8px; padding-bottom: 12px">
+<span style="font-size: 14px; line-height: 16px; font-weight: {{ tl.weight }}; color: {{ tl.color }}">{{ tl.label }}</span>
+<span style="font-size: 13px; line-height: 16px; color: #5A6B66; font-variant-numeric: tabular-nums">{{ tl.time }}</span>
+</span>
+</li>
+</sc-for>
+</ol>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E0E8E5; border-radius: 18px; padding: 14px 16px">
+<h3 style="margin: 0 0 10px; font-size: 14px; font-weight: 700">Updates</h3>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ tk.notes }}" as="n" hint-placeholder-count="2">
+<li style="display: flex; gap: 10px; font-size: 13px; line-height: 1.4"><span style="flex: none; color: #5A6B66; font-variant-numeric: tabular-nums">{{ n.time }}</span><span>{{ n.text }}</span></li>
+</sc-for>
+</ul>
+</div>
+<sc-if value="{{ tk.canLeave }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ leaveQueue }}" style="min-height: 48px; border-radius: 14px; border: 1px solid #E8BDBA; background: #FFFFFF; color: #A8231F; font-weight: 700; font-size: 15px">Leave the queue</button>
+</sc-if>
+<sc-if value="{{ tk.isFinal }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ goHome }}" style="min-height: 54px; border-radius: 16px; border: none; background: #0E7A68; color: #FFFFFF; font-weight: 700; font-size: 16px">Join another queue</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ pIsNoTicket }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 80px 12px 0">
+<span style="width: 64px; height: 64px; border-radius: 20px; background: #E2F2EE; display: flex; align-items: center; justify-content: center">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0E7A68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"></path><path d="M14 7v10"></path></svg>
+</span>
+<h2 style="margin: 6px 0 0; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 20px; font-weight: 800">No active ticket</h2>
+<p style="margin: 0; font-size: 14px; color: #5A6B66">Choose a clinic to join a queue. Your ticket will appear here.</p>
+<button onClick="{{ goHome }}" style="margin-top: 8px; min-height: 48px; padding: 0 22px; border-radius: 14px; border: none; background: #0E7A68; color: #FFFFFF; font-weight: 700; font-size: 15px">Find a clinic</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ pIsMessages }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E0E8E5">
+<span style="flex: none; width: 36px; height: 36px; border-radius: 999px; background: #0C2B27; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FE3CF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"></path><path d="M12 8.5v6M9 11.5h6"></path></svg>
+</span>
+<span style="min-width: 0"><span style="display: block; font-weight: 700; font-size: 14px">HealthSafe Alerts</span><span style="display: block; font-size: 12px; color: #5A6B66">Preview of the WhatsApp and SMS messages you receive</span></span>
+</div>
+<sc-if value="{{ noMsgs }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 20px 8px 0; font-size: 14px; color: #5A6B66; text-align: center">{{ msgEmptyText }}</p>
+</sc-if>
+<sc-for list="{{ msgItems }}" as="mi" hint-placeholder-count="3">
+<sc-if value="{{ mi.hasDivider }}" hint-placeholder-val="{{ false }}">
+<div style="align-self: center; margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #5A6B66; background: #E6EDEA; padding: 3px 10px; border-radius: 999px">{{ mi.dividerText }}</div>
+</sc-if>
+<div style="align-self: flex-start; max-width: 88%; background: #FFFFFF; border: 1px solid #E0E8E5; border-radius: 4px 16px 16px 16px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(15,31,28,0.06)">
+<div style="font-size: 11.5px; font-weight: 700; color: {{ mi.channelFg }}">{{ mi.channelLabel }}</div>
+<div style="font-size: 14px; line-height: 1.4; margin-top: 2px">{{ mi.text }}</div>
+<div style="font-size: 11px; color: #5A6B66; text-align: right; margin-top: 4px">{{ mi.time }}</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+</div>
+
+<nav aria-label="Patient app" style="flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #FFFFFF; border-top: 1px solid #E6EDEA; padding: 6px 12px 12px">
+<button onClick="{{ tabClinics.go }}" aria-current="{{ tabClinics.current }}" style="min-height: 52px; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 700; color: {{ tabClinics.color }}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path><path d="M16 9h2a2 2 0 0 1 2 2v10"></path><path d="M3 21h18"></path><path d="M10 7v4M8 9h4"></path></svg>
+Clinics
+</button>
+<button onClick="{{ tabTicket.go }}" aria-current="{{ tabTicket.current }}" style="position: relative; min-height: 52px; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 700; color: {{ tabTicket.color }}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"></path><path d="M14 7v10"></path></svg>
+My ticket
+<sc-if value="{{ hasMyActive }}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; top: 8px; left: 50%; margin-left: 8px; width: 9px; height: 9px; border-radius: 999px; background: #D97706; border: 2px solid #FFFFFF"></span>
+</sc-if>
+</button>
+<button onClick="{{ tabMessages.go }}" aria-current="{{ tabMessages.current }}" style="position: relative; min-height: 52px; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 700; color: {{ tabMessages.color }}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>
+Messages
+<sc-if value="{{ msgUnread }}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; top: 8px; left: 50%; margin-left: 8px; width: 9px; height: 9px; border-radius: 999px; background: #D97706; border: 2px solid #FFFFFF"></span>
+</sc-if>
+</button>
+</nav>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ showPortal }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Clinic portal" style="flex: 999 1 700px; min-width: 0; display: flex; flex-wrap: wrap; background: #F4F7F6; border: 1px solid #D8E2DE; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 60px -34px rgba(15,31,28,0.45)">
+
+<aside class="hs-side" style="background: #0C2B27; color: #CFE3DD; padding: 18px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 4px">
+<span style="flex: none; width: 36px; height: 36px; border-radius: 11px; background: #134A42; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FE3CF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"></path><path d="M12 8.5v6M9 11.5h6"></path></svg>
+</span>
+<div style="min-width: 0">
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 17px; color: #FFFFFF">HealthSafe</div>
+<div style="font-size: 12px; color: #8FB3A9">{{ portalLabel }}</div>
+</div>
+</div>
+
+<sc-if value="{{ isReceptionPortal }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<button onClick="{{ toggleClinicMenu }}" aria-expanded="{{ clinicMenuExpanded }}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid #23524A; background: #123A34; color: #FFFFFF; text-align: left">
+<span style="flex: none; width: 34px; height: 34px; border-radius: 10px; background: #8FE3CF; color: #0C2B27; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 13px">{{ scInitials }}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13.5px; font-weight: 700; line-height: 1.25">{{ scName }}</span><span style="display: block; font-size: 12px; color: #8FB3A9">Switch clinic</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8FB3A9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{ clinicMenuOpen }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; color: #0F1F1C; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 16px 30px -16px rgba(0,0,0,0.6)">
+<sc-for list="{{ clinicOptions }}" as="co" hint-placeholder-count="3">
+<button onClick="{{ co.go }}" aria-pressed="{{ co.pressed }}" style="min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; border: none; text-align: left; font-size: 13px; font-weight: 600; background: {{ co.bg }}; color: #0F1F1C">
+<span style="flex: none; width: 26px; height: 26px; border-radius: 7px; background: #E2F2EE; color: #0E7A68; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800">{{ co.initials }}</span>{{ co.name }}
+</button>
+</sc-for>
+<button onClick="{{ goRegister }}" style="min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; border: none; border-top: 1px solid #EDF2F0; text-align: left; font-size: 13px; font-weight: 700; background: #FFFFFF; color: #0E7A68">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Register a new clinic
+</button>
+</div>
+</sc-if>
+</div>
+
+<nav aria-label="Clinic portal" style="display: flex; flex-direction: column; gap: 4px">
+<button onClick="{{ navBoard.go }}" aria-current="{{ navBoard.current }}" style="min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 10px; border: none; text-align: left; font-size: 14px; font-weight: 600; background: {{ navBoard.bg }}; color: {{ navBoard.fg }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+<span style="flex: 1">Queue board</span>
+<span style="font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: #8FE3CF; color: #0C2B27">{{ kWaiting }}</span>
+</button>
+<button onClick="{{ navDoctors.go }}" aria-current="{{ navDoctors.current }}" style="min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 10px; border: none; text-align: left; font-size: 14px; font-weight: 600; background: {{ navDoctors.bg }}; color: {{ navDoctors.fg }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v5a4 4 0 0 0 8 0V3"></path><path d="M10 12v3a5 5 0 0 0 10 0v-2"></path><circle cx="20" cy="11" r="2"></circle></svg>
+<span style="flex: 1">Doctors</span>
+</button>
+<button onClick="{{ navPatients.go }}" aria-current="{{ navPatients.current }}" style="min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 10px; border: none; text-align: left; font-size: 14px; font-weight: 600; background: {{ navPatients.bg }}; color: {{ navPatients.fg }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+<span style="flex: 1">Patients today</span>
+</button>
+<button onClick="{{ navReports.go }}" aria-current="{{ navReports.current }}" style="min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 10px; border: none; text-align: left; font-size: 14px; font-weight: 600; background: {{ navReports.bg }}; color: {{ navReports.fg }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>
+<span style="flex: 1">Reports</span>
+</button>
+<button onClick="{{ navNotes.go }}" aria-current="{{ navNotes.current }}" style="min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 10px; border: none; text-align: left; font-size: 14px; font-weight: 600; background: {{ navNotes.bg }}; color: {{ navNotes.fg }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+<span style="flex: 1">Notifications</span>
+</button>
+</nav>
+
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px 8px 2px; border-top: 1px solid #1F4A43">
+<span style="flex: none; width: 34px; height: 34px; border-radius: 999px; background: #2F5BD3; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">FD</span>
+<div style="min-width: 0"><div style="font-size: 13.5px; font-weight: 700; color: #FFFFFF">Front desk</div><div style="font-size: 12px; color: #8FB3A9">Receptionist</div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDoctorPortal }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; border: 1px solid #23524A; background: #123A34">
+<span style="flex: none; width: 34px; height: 34px; border-radius: 10px; background: #8FE3CF; color: #0C2B27; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 13px">{{ scInitials }}</span>
+<span style="min-width: 0; font-size: 13.5px; font-weight: 700; color: #FFFFFF; line-height: 1.25">{{ scName }}</span>
+</div>
+<nav aria-label="Doctor portal" style="display: flex; flex-direction: column; gap: 4px">
+<button onClick="{{ navDocQueue.go }}" aria-current="{{ navDocQueue.current }}" style="min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 10px; border: none; text-align: left; font-size: 14px; font-weight: 600; background: {{ navDocQueue.bg }}; color: {{ navDocQueue.fg }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v5a4 4 0 0 0 8 0V3"></path><path d="M10 12v3a5 5 0 0 0 10 0v-2"></path><circle cx="20" cy="11" r="2"></circle></svg>
+<span style="flex: 1">My queue</span>
+<span style="font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: #8FE3CF; color: #0C2B27">{{ dv.queueCount }}</span>
+</button>
+<button onClick="{{ navDocSched.go }}" aria-current="{{ navDocSched.current }}" style="min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 10px; border: none; text-align: left; font-size: 14px; font-weight: 600; background: {{ navDocSched.bg }}; color: {{ navDocSched.fg }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+<span style="flex: 1">Schedule &amp; profile</span>
+</button>
+</nav>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{ doctorMenuOpen }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; color: #0F1F1C; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 2px">
+<span style="padding: 4px 8px; font-size: 12px; font-weight: 700; color: #5A6B66">Switch account</span>
+<sc-for list="{{ doctorOptions }}" as="dop" hint-placeholder-count="3">
+<button onClick="{{ dop.go }}" aria-pressed="{{ dop.pressed }}" style="min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; border: none; text-align: left; font-size: 13px; font-weight: 600; background: {{ dop.bg }}; color: #0F1F1C">
+<span style="flex: none; width: 26px; height: 26px; border-radius: 999px; background: {{ dop.avatarBg }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ dop.initials }}</span>{{ dop.name }}
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ hasDv }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ toggleDoctorMenu }}" aria-expanded="{{ doctorMenuExpanded }}" style="min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 12px; border: none; border-top: 1px solid #1F4A43; background: transparent; color: #FFFFFF; text-align: left">
+<span style="flex: none; width: 34px; height: 34px; border-radius: 999px; background: {{ dv.avatarBg }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ dv.initials }}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13.5px; font-weight: 700">{{ dv.name }}</span><span style="display: block; font-size: 12px; color: #8FB3A9">Doctor · switch account</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8FB3A9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>
+</button>
+</sc-if>
+</div>
+</sc-if>
+</aside>
+
+<div id="hs-portal-scroll" ref="{{ portalRef }}" style="flex: 999 1 480px; min-width: 0; height: 860px; overflow-y: auto; display: flex; flex-direction: column">
+<header style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 18px 28px; background: #FFFFFF; border-bottom: 1px solid #E2E9E6">
+<div style="flex: 1 1 240px; min-width: 0">
+<h2 style="margin: 0; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 22px; font-weight: 800; line-height: 1.25">{{ pageTitle }}</h2>
+<p style="margin: 2px 0 0; font-size: 13px; color: #5A6B66">{{ pageSub }}</p>
+</div>
+<span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: #17663A; background: #E4F4EA; padding: 6px 12px; border-radius: 999px"><span style="width: 8px; height: 8px; border-radius: 999px; background: #1F9D55; box-shadow: 0 0 0 3px rgba(31,157,85,0.2)"></span>Live · {{ timeText }}</span>
+<sc-if value="{{ showWalkInBtn }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ openWalkIn }}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 11px; border: none; background: #0E7A68; color: #FFFFFF; font-size: 14px; font-weight: 700">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New walk-in
+</button>
+</sc-if>
+<sc-if value="{{ showAddDoctorBtn }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ openAddDoctor }}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 11px; border: none; background: #0E7A68; color: #FFFFFF; font-size: 14px; font-weight: 700">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add doctor
+</button>
+</sc-if>
+</header>
+
+<sc-if value="{{ isBoard }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 22px 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 14px; padding: 14px 16px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #33433F"><span style="width: 8px; height: 8px; border-radius: 999px; background: #2F5BD3"></span>Waiting now</div>
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 30px; font-weight: 800; line-height: 1.2; margin-top: 4px">{{ kWaiting }}</div>
+<div style="font-size: 12px; color: #5A6B66">{{ kWaitingNote }}</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 14px; padding: 14px 16px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #33433F"><span style="width: 8px; height: 8px; border-radius: 999px; background: #D97706"></span>With doctors</div>
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 30px; font-weight: 800; line-height: 1.2; margin-top: 4px">{{ kActive }}</div>
+<div style="font-size: 12px; color: #5A6B66">Called or in consultation</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 14px; padding: 14px 16px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #33433F"><span style="width: 8px; height: 8px; border-radius: 999px; background: #1F9D55"></span>Seen today</div>
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 30px; font-weight: 800; line-height: 1.2; margin-top: 4px">{{ kDone }}</div>
+<div style="font-size: 12px; color: #5A6B66">{{ kNoShowNote }}</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 14px; padding: 14px 16px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #33433F"><span style="width: 8px; height: 8px; border-radius: 999px; background: #7A3FC2"></span>Average wait</div>
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 30px; font-weight: 800; line-height: 1.2; margin-top: 4px">{{ kAvgWait }}</div>
+<div style="font-size: 12px; color: #5A6B66">From arrival to being called</div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; align-items: start">
+<article style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: none; width: 40px; height: 40px; border-radius: 12px; background: #0C2B27; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FE3CF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+</span>
+<div style="flex: 1; min-width: 0">
+<h3 style="margin: 0; font-size: 14.5px; font-weight: 700">General queue</h3>
+<div style="font-size: 12.5px; color: #5A6B66">Any available doctor</div>
+</div>
+<span style="flex: none; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 13px; color: #0C2B27; background: #E9EFED; border-radius: 8px; padding: 4px 8px">G</span>
+</div>
+<p style="margin: 0; font-size: 12.5px; color: #33433F; background: #F4F7F6; border-radius: 10px; padding: 10px 12px">Sent automatically to the next doctor whose own queue is clear. You can also assign a patient yourself.</p>
+<div>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5A6B66">Waiting</span><span style="font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #E9F0FD; color: #1E4FA8">{{ generalCount }}</span></div>
+<sc-if value="{{ noGeneral }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 6px 0 0; font-size: 13px; color: #5A6B66">No one is waiting in the general queue.</p>
+</sc-if>
+<ol style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ generalRows }}" as="g" hint-placeholder-count="2">
+<li style="padding: 10px 0; border-top: 1px solid #EDF2F0; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 16px; min-width: 54px">{{ g.label }}</span>
+<div style="flex: 1; min-width: 0"><div style="font-weight: 600; font-size: 13.5px">{{ g.name }}</div><div style="font-size: 12px; color: #5A6B66">{{ g.sub }}</div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px"><span style="font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: {{ g.locBg }}; color: {{ g.locFg }}">{{ g.locText }}</span><span style="font-size: 12px; color: #33433F">{{ g.reason }}</span></div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<span style="font-size: 12px; font-weight: 600; color: #5A6B66">Assign</span>
+<sc-for list="{{ g.assigns }}" as="ga" hint-placeholder-count="2">
+<button onClick="{{ ga.go }}" aria-label="{{ ga.aria }}" title="{{ ga.aria }}" style="min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid #CFDBD6; background: #FFFFFF; color: #0F1F1C; font-weight: 800; font-size: 13px">{{ ga.code }}</button>
+</sc-for>
+<button onClick="{{ g.remove }}" aria-label="{{ g.removeAria }}" title="{{ g.removeAria }}" style="margin-left: auto; width: 44px; height: 44px; border-radius: 10px; border: 1px solid #EBC9C6; background: #FFFFFF; color: #A8231F; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+</li>
+</sc-for>
+</ol>
+</div>
+</article>
+
+<sc-for list="{{ doctorCards }}" as="dc" hint-placeholder-count="3">
+<article style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: none; width: 40px; height: 40px; border-radius: 999px; background: {{ dc.avatarBg }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 700; font-size: 14px">{{ dc.initials }}</span>
+<div style="flex: 1; min-width: 0">
+<h3 style="margin: 0; font-size: 14.5px; font-weight: 700">{{ dc.name }}</h3>
+<div style="font-size: 12.5px; color: #5A6B66">{{ dc.specialty }} · {{ dc.room }}</div>
+<div style="font-size: 12px; color: #5A6B66">{{ dc.hoursText }}</div>
+</div>
+<span title="Queue code" style="flex: none; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 13px; color: #0C2B27; background: #E9EFED; border-radius: 8px; padding: 4px 8px">{{ dc.code }}</span>
+</div>
+<div role="group" aria-label="Availability" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; background: #EEF3F1; border-radius: 11px">
+<sc-for list="{{ dc.avButtons }}" as="ab" hint-placeholder-count="3">
+<button onClick="{{ ab.set }}" aria-pressed="{{ ab.pressed }}" style="min-height: 44px; padding: 0 4px; border-radius: 9px; border: none; font-size: 12.5px; font-weight: 700; background: {{ ab.bg }}; color: {{ ab.fg }}; box-shadow: {{ ab.shadow }}">{{ ab.label }}</button>
+</sc-for>
+</div>
+<div style="border-radius: 12px; padding: 12px; background: {{ dc.nowBg }}; border: 1px solid {{ dc.nowBd }}; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{ dc.hasCurrent }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: flex-start; gap: 10px">
+<span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.1">{{ dc.curLabel }}</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px">
+<span style="font-weight: 600; font-size: 13.5px">{{ dc.curName }}</span>
+<span style="display: flex; flex-wrap: wrap; gap: 4px"><span style="font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: {{ dc.curBg }}; color: {{ dc.curFg }}">{{ dc.curStatusLabel }}</span><span style="font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: {{ dc.curLocBg }}; color: {{ dc.curLocFg }}">{{ dc.curLocText }}</span></span>
+</div>
+</div>
+<div style="font-size: 12.5px; color: #33433F">{{ dc.curReason }}</div>
+<div style="font-size: 12px; color: #5A6B66">{{ dc.curSince }}</div>
+<sc-if value="{{ dc.isCalled }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ dc.start }}" style="min-height: 44px; border-radius: 10px; border: none; background: #0E7A68; color: #FFFFFF; font-size: 13px; font-weight: 700">Start consultation</button>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<button onClick="{{ dc.recall }}" title="Send a second call to the patient" style="min-height: 44px; padding: 0 4px; border-radius: 10px; border: 1px solid #A9B9B3; background: #FFFFFF; color: #0F1F1C; font-size: 12.5px; font-weight: 700">Call again</button>
+<button onClick="{{ dc.skip }}" title="Move the patient back 2 places and call the next one" style="min-height: 44px; padding: 0 4px; border-radius: 10px; border: 1px solid #A9B9B3; background: #FFFFFF; color: #0F1F1C; font-size: 12.5px; font-weight: 700">Skip</button>
+<button onClick="{{ dc.noShow }}" style="min-height: 44px; padding: 0 4px; border-radius: 10px; border: 1px solid #EBC9C6; background: #FFFFFF; color: #A8231F; font-size: 12.5px; font-weight: 700">No-show</button>
+</div>
+</sc-if>
+<sc-if value="{{ dc.isInConsult }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ dc.complete }}" style="min-height: 44px; border-radius: 10px; border: 1px solid #A9B9B3; background: #FFFFFF; color: #0F1F1C; font-size: 13px; font-weight: 700">Complete visit</button>
+</sc-if>
+</sc-if>
+<sc-if value="{{ dc.noCurrent }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: none; width: 10px; height: 10px; border-radius: 999px; background: {{ dc.idleDot }}"></span>
+<span style="font-size: 13px; color: #33433F">{{ dc.idleText }}</span>
+</div>
+</sc-if>
+</div>
+<div>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5A6B66">Up next</span><span style="font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #E9F0FD; color: #1E4FA8">{{ dc.queueCount }}</span></div>
+<sc-if value="{{ dc.noQueue }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 13px; color: #5A6B66">No one in this doctor's queue.</p>
+</sc-if>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<sc-for list="{{ dc.queue }}" as="q" hint-placeholder-count="2">
+<li style="display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 0; border-top: 1px solid #EDF2F0"><span style="font-weight: 800; min-width: 48px">{{ q.label }}</span><span style="flex: 1; min-width: 0">{{ q.name }}<span style="color: #8A4506; font-size: 12px">{{ q.locNote }}</span></span><span style="color: #5A6B66; font-size: 12px">{{ q.wait }}</span></li>
+</sc-for>
+</ul>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12.5px; color: #5A6B66; border-top: 1px solid #EDF2F0; padding-top: 10px"><span>Seen today</span><span style="font-weight: 800; color: #0F1F1C">{{ dc.completedToday }}</span></div>
+</article>
+</sc-for>
+
+<sc-if value="{{ noDoctorsYet }}" hint-placeholder-val="{{ false }}">
+<div style="border: 2px dashed #C3D1CC; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px">
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">Add your first doctor</h3>
+<p style="margin: 0; font-size: 13px; color: #5A6B66">Patients can join the general queue now. Add doctors so they can be called and chosen.</p>
+<button onClick="{{ openAddDoctor }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: #0E7A68; color: #FFFFFF; font-size: 14px; font-weight: 700">Add doctor</button>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{ hasMissed }}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 14px 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 4px">
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">Missed their turn</h3>
+<span style="font-size: 12.5px; color: #5A6B66">If a patient comes back, put them back in the queue.</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ missedRows }}" as="mr" hint-placeholder-count="2">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0; border-top: 1px solid #EDF2F0">
+<span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; min-width: 54px">{{ mr.label }}</span>
+<span style="flex: 1 1 160px; min-width: 0; font-size: 13.5px"><span style="font-weight: 600">{{ mr.name }}</span><span style="color: #5A6B66"> · {{ mr.sub }}</span></span>
+<button onClick="{{ mr.requeue }}" aria-label="{{ mr.aria }}" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #A9B9B3; background: #FFFFFF; color: #0B6555; font-size: 13px; font-weight: 700">Re-queue</button>
+</li>
+</sc-for>
+</ul>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDoctorsPage }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 22px 28px 32px; display: flex; flex-direction: column; gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; overflow: hidden">
+<div style="overflow-x: auto">
+<table class="hs-t" style="min-width: 680px">
+<thead>
+<tr><th scope="col" style="width: 31%">Doctor</th><th scope="col" style="width: 8%">Queue</th><th scope="col" style="width: 22%">Today's hours</th><th scope="col" style="width: 15%">Status</th><th scope="col" style="width: 12%">Waiting</th><th scope="col" style="width: 12%">Seen</th></tr>
+</thead>
+<tbody>
+<sc-for list="{{ doctorRows }}" as="r" hint-placeholder-count="3">
+<tr><td><div style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 34px; height: 34px; border-radius: 999px; background: {{ r.avatarBg }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ r.initials }}</span><div><div style="font-weight: 700">{{ r.name }}</div><div style="font-size: 12.5px; color: #5A6B66">{{ r.specialty }} · {{ r.room }}</div></div></div></td><td><span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 13px; background: #E9EFED; border-radius: 8px; padding: 3px 8px">{{ r.code }}</span></td><td><div>{{ r.hours }}</div><div style="font-size: 12.5px; color: #5A6B66">{{ r.breakText }}</div></td><td><span style="display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; background: {{ r.bg }}; color: {{ r.fg }}">{{ r.statusLabel }}</span></td><td>{{ r.inQueue }}</td><td style="font-weight: 700">{{ r.seen }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5A6B66">Doctors set their own working hours, breaks and profile in the doctor portal. Patients see them before choosing a doctor.</p>
+<sc-if value="{{ noDoctorsYet }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: #5A6B66">No doctors yet. Use Add doctor to create the first one.</p>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPatientsPage }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 22px 28px 32px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+<div role="group" aria-label="Filter by status" style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ filterChips }}" as="fc" hint-placeholder-count="5">
+<button onClick="{{ fc.go }}" aria-pressed="{{ fc.pressed }}" style="min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid {{ fc.bd }}; background: {{ fc.bg }}; color: {{ fc.fg }}">{{ fc.label }}<span style="font-size: 12px; font-weight: 700; padding: 0 7px; border-radius: 999px; background: {{ fc.countBg }}">{{ fc.count }}</span></button>
+</sc-for>
+</div>
+<div style="position: relative; flex: 0 1 260px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A6B66" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 12px; top: 14px"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+<input type="search" aria-label="Search patients" placeholder="Search patients" value="{{ ptSearch }}" onChange="{{ onPtSearch }}" style="width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 12px 0 36px; border-radius: 11px; border: 1px solid #CFDBD6; background: #FFFFFF; font-size: 14px; color: #0F1F1C">
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; overflow: hidden">
+<div style="overflow-x: auto">
+<table class="hs-t" style="min-width: 700px">
+<thead>
+<tr><th scope="col" style="width: 10%">No.</th><th scope="col" style="width: 23%">Patient</th><th scope="col" style="width: 23%">Doctor</th><th scope="col" style="width: 15%">Status</th><th scope="col" style="width: 9%">Joined</th><th scope="col" style="width: 8%">Wait</th><th scope="col" style="width: 12%">Action</th></tr>
+</thead>
+<tbody>
+<sc-for list="{{ patientRows }}" as="r" hint-placeholder-count="6">
+<tr><td style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800">{{ r.label }}</td><td><div style="font-weight: 600">{{ r.name }}</div><div style="font-size: 12.5px; color: #5A6B66">{{ r.phone }} · {{ r.channel }}</div><div style="font-size: 12.5px; color: #33433F">{{ r.visit }}</div></td><td><div>{{ r.doctor }}</div><div style="font-size: 12.5px; color: #5A6B66">{{ r.queue }}</div></td><td><span style="display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; background: {{ r.bg }}; color: {{ r.fg }}">{{ r.statusLabel }}</span></td><td style="color: #5A6B66; white-space: nowrap">{{ r.joined }}</td><td style="color: #5A6B66; white-space: nowrap">{{ r.waited }}</td><td><sc-if value="{{ r.canRequeue }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.requeue }}" aria-label="{{ r.requeueAria }}" style="min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #A9B9B3; background: #FFFFFF; color: #0B6555; font-size: 13px; font-weight: 700; white-space: nowrap">Re-queue</button></sc-if><sc-if value="{{ r.noAction }}" hint-placeholder-val="{{ true }}"><span style="color: #5A6B66">–</span></sc-if></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+<sc-if value="{{ noPatientRows }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: #5A6B66">No patients match this filter.</p>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isReportsPage }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 22px 28px 32px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; font-weight: 600; color: #33433F">Patients today</div><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 28px; font-weight: 800; margin-top: 2px">{{ rTotal }}</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; font-weight: 600; color: #33433F">Seen</div><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 28px; font-weight: 800; margin-top: 2px">{{ rSeen }}</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; font-weight: 600; color: #33433F">Average wait</div><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 28px; font-weight: 800; margin-top: 2px">{{ rAvgWait }}</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; font-weight: 600; color: #33433F">Average consultation</div><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 28px; font-weight: 800; margin-top: 2px">{{ rAvgConsult }}</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; font-weight: 600; color: #33433F">No-show rate</div><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 28px; font-weight: 800; margin-top: 2px">{{ rNoShowRate }}</div></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+<div style="flex: 3 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div>
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">Patients joining per hour</h3>
+<p style="margin: 2px 0 0; font-size: 12.5px; color: #5A6B66">Last 6 hours · app and walk-in combined</p>
+</div>
+<div role="group" aria-label="Show as" style="display: flex; gap: 3px; padding: 3px; background: #EEF3F1; border-radius: 10px">
+<button onClick="{{ chartBtn.go }}" aria-pressed="{{ chartBtn.pressed }}" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: none; font-size: 12.5px; font-weight: 700; background: {{ chartBtn.bg }}; color: {{ chartBtn.fg }}">Chart</button>
+<button onClick="{{ tableBtn.go }}" aria-pressed="{{ tableBtn.pressed }}" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: none; font-size: 12.5px; font-weight: 700; background: {{ tableBtn.bg }}; color: {{ tableBtn.fg }}">Table</button>
+</div>
+</div>
+<sc-if value="{{ showHourChart }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px; padding-top: 18px">
+<div style="flex: none; height: 150px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11.5px; color: #5A6B66; text-align: right; font-variant-numeric: tabular-nums; transform: translateY(-7px)">
+<sc-for list="{{ yTicks }}" as="yt" hint-placeholder-count="3"><span>{{ yt.label }}</span></sc-for>
+</div>
+<div style="flex: 1; min-width: 0">
+<div style="position: relative; height: 150px; border-bottom: 1px solid #C9D5D1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr))">
+<div style="position: absolute; left: 0; right: 0; top: 0; border-top: 1px solid #EDF2F0"></div>
+<div style="position: absolute; left: 0; right: 0; top: 75px; border-top: 1px solid #EDF2F0"></div>
+<sc-for list="{{ hourCols }}" as="hc" hint-placeholder-count="6">
+<button onMouseEnter="{{ hc.enter }}" onMouseLeave="{{ hc.leave }}" onFocus="{{ hc.enter }}" onBlur="{{ hc.leave }}" aria-label="{{ hc.aria }}" style="position: relative; height: 150px; padding: 0; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: flex-end">
+<sc-if value="{{ hc.showPeak }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; color: #0F1F1C; margin-bottom: 4px">{{ hc.count }}</span></sc-if>
+<span style="width: 24px; height: {{ hc.h }}px; background: #257de0; border-radius: 4px 4px 0 0"></span>
+<sc-if value="{{ hc.hover }}" hint-placeholder-val="{{ false }}">
+<span role="tooltip" style="position: absolute; z-index: 2; bottom: {{ hc.tipBottom }}px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: #0F1F1C; color: #FFFFFF; font-size: 12px; font-weight: 600; padding: 6px 9px; border-radius: 8px">{{ hc.tip }}</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 6px">
+<sc-for list="{{ hourCols }}" as="hl" hint-placeholder-count="6"><span style="font-size: 11.5px; color: #5A6B66; text-align: center">{{ hl.label }}</span></sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ showHourTable }}" hint-placeholder-val="{{ false }}">
+<table class="hs-t">
+<thead><tr><th scope="col" style="width: 60%">Hour</th><th scope="col" style="width: 40%">Patients joined</th></tr></thead>
+<tbody>
+<sc-for list="{{ hourCols }}" as="hr" hint-placeholder-count="6"><tr><td>{{ hr.range }}</td><td style="font-variant-numeric: tabular-nums">{{ hr.count }}</td></tr></sc-for>
+</tbody>
+</table>
+</sc-if>
+</div>
+
+<div style="flex: 2 1 280px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">How today's visits stand</h3>
+<p style="margin: 2px 0 0; font-size: 12.5px; color: #5A6B66">Share of {{ rTotal }} patients by status</p>
+</div>
+<div role="img" aria-label="{{ outcomeAria }}" style="display: flex; gap: 2px; height: 28px">
+<sc-for list="{{ outcomeParts }}" as="op" hint-placeholder-count="4">
+<span title="{{ op.aria }}" style="flex: {{ op.count }} 1 0px; min-width: 0; height: 28px; border-radius: 4px; background: {{ op.color }}; display: flex; align-items: center; padding-left: 6px; box-sizing: border-box">
+<sc-if value="{{ op.showText }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 700; color: {{ op.ink }}">{{ op.pctText }}</span></sc-if>
+</span>
+</sc-for>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ outcomeLegend }}" as="ol" hint-placeholder-count="5">
+<li style="display: flex; align-items: center; gap: 8px; font-size: 13.5px"><span style="flex: none; width: 10px; height: 10px; border-radius: 3px; background: {{ ol.color }}"></span><span style="flex: 1">{{ ol.label }}</span><span style="font-weight: 700; font-variant-numeric: tabular-nums">{{ ol.count }}</span></li>
+</sc-for>
+</ul>
+<div style="border-top: 1px solid #EDF2F0; padding-top: 12px; display: flex; flex-direction: column; gap: 8px">
+<h4 style="margin: 0; font-size: 13.5px; font-weight: 700">Queue choice</h4>
+<div role="img" aria-label="{{ choiceAria }}" style="display: flex; gap: 2px; height: 8px; border-radius: 999px; overflow: hidden">
+<sc-for list="{{ choiceParts }}" as="cp" hint-placeholder-count="2"><span style="flex: {{ cp.count }} 1 0px; background: {{ cp.color }}"></span></sc-for>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px">
+<sc-for list="{{ choiceLegend }}" as="cl" hint-placeholder-count="2">
+<li style="display: flex; align-items: center; gap: 6px; font-size: 13px"><span style="flex: none; width: 10px; height: 10px; border-radius: 3px; background: {{ cl.color }}"></span>{{ cl.label }} <span style="font-weight: 700">{{ cl.value }}</span></li>
+</sc-for>
+</ul>
+</div>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; overflow: hidden">
+<h3 style="margin: 0; padding: 14px 16px 8px; font-size: 15px; font-weight: 700">Doctors today</h3>
+<div style="overflow-x: auto">
+<table class="hs-t" style="min-width: 600px">
+<thead><tr><th scope="col" style="width: 30%">Doctor</th><th scope="col" style="width: 12%">Seen</th><th scope="col" style="width: 18%">Avg. consultation</th><th scope="col" style="width: 16%">Avg. wait</th><th scope="col" style="width: 12%">No-shows</th><th scope="col" style="width: 12%">Waiting</th></tr></thead>
+<tbody>
+<sc-for list="{{ perDoctor }}" as="pr" hint-placeholder-count="3">
+<tr><td style="font-weight: 600">{{ pr.name }}</td><td style="font-variant-numeric: tabular-nums">{{ pr.seen }}</td><td style="font-variant-numeric: tabular-nums">{{ pr.avgConsult }}</td><td style="font-variant-numeric: tabular-nums">{{ pr.avgWait }}</td><td style="font-variant-numeric: tabular-nums">{{ pr.noShows }}</td><td style="font-variant-numeric: tabular-nums">{{ pr.waiting }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isNotesPage }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 22px 28px 32px; display: flex; flex-direction: column; gap: 14px">
+<div role="group" aria-label="Notifications view" style="align-self: flex-start; display: flex; gap: 3px; padding: 3px; background: #E6EDEA; border-radius: 11px">
+<button onClick="{{ notesLogBtn.go }}" aria-pressed="{{ notesLogBtn.pressed }}" style="min-height: 44px; padding: 0 16px; border-radius: 9px; border: none; font-size: 13.5px; font-weight: 700; background: {{ notesLogBtn.bg }}; color: {{ notesLogBtn.fg }}; box-shadow: {{ notesLogBtn.shadow }}">Sent today</button>
+<button onClick="{{ notesSetBtn.go }}" aria-pressed="{{ notesSetBtn.pressed }}" style="min-height: 44px; padding: 0 16px; border-radius: 9px; border: none; font-size: 13.5px; font-weight: 700; background: {{ notesSetBtn.bg }}; color: {{ notesSetBtn.fg }}; box-shadow: {{ notesSetBtn.shadow }}">Settings</button>
+</div>
+
+<sc-if value="{{ showNotesSettings }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 820px; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div>
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">When to alert patients</h3>
+<p style="margin: 2px 0 0; font-size: 13px; color: #5A6B66">The "It's your turn" message is always sent. These alerts come before it.</p>
+</div>
+<button onClick="{{ ns.toggleApproach }}" role="switch" aria-checked="{{ ns.approach.checked }}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid #E2E9E6; background: #FFFFFF; color: #0F1F1C; text-align: left">
+<span style="flex: none; width: 44px; height: 26px; border-radius: 999px; padding: 3px; box-sizing: border-box; display: flex; background: {{ ns.approach.track }}; justify-content: {{ ns.approach.justify }}"><span style="width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF"></span></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">Turn approaching alert</span><span style="display: block; font-size: 12.5px; color: #5A6B66">Tells patients to start heading back while a few people are still ahead</span></span>
+<span style="font-size: 13px; font-weight: 700; color: #33433F">{{ ns.approach.state }}</span>
+</button>
+<sc-if value="{{ ns.showThreshold }}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="Send the alert when this many patients are ahead" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 4px">
+<span style="font-size: 13.5px; color: #33433F">Send it when this many patients are ahead:</span>
+<span style="display: flex; gap: 6px">
+<sc-for list="{{ ns.thresholds }}" as="th" hint-placeholder-count="4">
+<button onClick="{{ th.go }}" aria-pressed="{{ th.pressed }}" aria-label="{{ th.aria }}" style="min-width: 44px; min-height: 44px; border-radius: 10px; font-size: 14px; font-weight: 800; border: 1px solid {{ th.bd }}; background: {{ th.bg }}; color: {{ th.fg }}">{{ th.label }}</button>
+</sc-for>
+</span>
+</div>
+</sc-if>
+<button onClick="{{ ns.toggleNext }}" role="switch" aria-checked="{{ ns.next.checked }}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid #E2E9E6; background: #FFFFFF; color: #0F1F1C; text-align: left">
+<span style="flex: none; width: 44px; height: 26px; border-radius: 999px; padding: 3px; box-sizing: border-box; display: flex; background: {{ ns.next.track }}; justify-content: {{ ns.next.justify }}"><span style="width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF"></span></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">"You're next" alert</span><span style="display: block; font-size: 12.5px; color: #5A6B66">Sent when the patient reaches the front of their queue</span></span>
+<span style="font-size: 13px; font-weight: 700; color: #33433F">{{ ns.next.state }}</span>
+</button>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">Message wording</h3>
+<p style="margin: 2px 0 0; font-size: 13px; color: #5A6B66">{{ ns.help }}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="m-approach" style="font-size: 13.5px; font-weight: 600">Turn approaching</label>
+<textarea id="m-approach" rows="2" value="{{ ns.approachMsg }}" onChange="{{ ns.onApproachMsg }}" style="padding: 10px 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 14.5px; line-height: 1.45; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%; resize: vertical"></textarea>
+<div style="font-size: 12.5px; color: #33433F; background: #F4F7F6; border-radius: 10px; padding: 8px 10px"><span style="font-weight: 700">Preview: </span>{{ ns.approachPreview }}</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="m-next" style="font-size: 13.5px; font-weight: 600">You're next</label>
+<textarea id="m-next" rows="2" value="{{ ns.nextMsg }}" onChange="{{ ns.onNextMsg }}" style="padding: 10px 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 14.5px; line-height: 1.45; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%; resize: vertical"></textarea>
+<div style="font-size: 12.5px; color: #33433F; background: #F4F7F6; border-radius: 10px; padding: 8px 10px"><span style="font-weight: 700">Preview: </span>{{ ns.nextPreview }}</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="m-called" style="font-size: 13.5px; font-weight: 600">It's your turn</label>
+<textarea id="m-called" rows="2" value="{{ ns.calledMsg }}" onChange="{{ ns.onCalledMsg }}" style="padding: 10px 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 14.5px; line-height: 1.45; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%; resize: vertical"></textarea>
+<div style="font-size: 12.5px; color: #33433F; background: #F4F7F6; border-radius: 10px; padding: 8px 10px"><span style="font-weight: 700">Preview: </span>{{ ns.calledPreview }}</div>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
+<div style="flex: 1 1 240px; min-width: 0">
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">Walk-in patients</h3>
+<p style="margin: 2px 0 0; font-size: 13px; color: #5A6B66">Default way to send updates when reception issues a number</p>
+</div>
+<div role="group" aria-label="Default channel for walk-ins" style="display: flex; gap: 6px">
+<sc-for list="{{ ns.walkChannels }}" as="nw" hint-placeholder-count="2">
+<button onClick="{{ nw.go }}" aria-pressed="{{ nw.pressed }}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid {{ nw.bd }}; background: {{ nw.bg }}; color: {{ nw.fg }}">{{ nw.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ hasSetError }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; font-size: 14px; font-weight: 600; color: #A8231F">{{ setError }}</p>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end">
+<button onClick="{{ restoreDefaults }}" style="margin-right: auto; min-height: 46px; padding: 0 16px; border-radius: 11px; border: none; background: transparent; color: #0B6555; font-size: 14px; font-weight: 700">Restore defaults</button>
+<sc-if value="{{ ns.dirty }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ discardSettings }}" style="min-height: 46px; padding: 0 18px; border-radius: 11px; border: 1px solid #CFDBD6; background: #FFFFFF; color: #0F1F1C; font-size: 14px; font-weight: 700">Discard changes</button>
+</sc-if>
+<button onClick="{{ saveSettings }}" style="min-height: 46px; padding: 0 20px; border-radius: 11px; border: none; background: #0E7A68; color: #FFFFFF; font-size: 14px; font-weight: 700">Save settings</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showNotesLog }}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; overflow: hidden">
+<sc-if value="{{ noNotes }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 18px; font-size: 14px; color: #5A6B66">No notifications sent yet today.</p>
+</sc-if>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ allNotes }}" as="an" hint-placeholder-count="6">
+<li style="display: flex; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #EDF2F0">
+<span style="flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 999px; background: {{ an.dot }}"></span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px"><span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 14px">{{ an.label }}</span><span style="font-size: 13px; color: #33433F">{{ an.name }}</span><span style="font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #EEF3F1; color: #33433F">{{ an.kindLabel }}</span><span style="font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: {{ an.chBg }}; color: {{ an.chFg }}">{{ an.channelLabel }}</span></div>
+<div style="font-size: 14px; margin-top: 2px">{{ an.text }}</div>
+</div>
+<span style="flex: none; font-size: 13px; color: #5A6B66; font-variant-numeric: tabular-nums">{{ an.time }}</span>
+</li>
+</sc-for>
+</ul>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isRegisterPage }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 22px 28px 32px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 3 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-size: 16px; font-weight: 700">Clinic details</h3>
+<div style="display: flex; flex-direction: column; gap: 5px">
+<label for="r-name" style="font-size: 13.5px; font-weight: 600">Clinic name</label>
+<input id="r-name" type="text" value="{{ regName }}" onChange="{{ onRegName }}" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%">
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px">
+<label for="r-address" style="font-size: 13.5px; font-weight: 600">Address</label>
+<input id="r-address" type="text" value="{{ regAddress }}" onChange="{{ onRegAddress }}" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%">
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px">
+<label for="r-phone" style="font-size: 13.5px; font-weight: 600">Clinic phone</label>
+<input id="r-phone" type="tel" value="{{ regPhone }}" onChange="{{ onRegPhone }}" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%">
+</div>
+<h3 style="margin: 8px 0 0; font-size: 16px; font-weight: 700">Receptionist account</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 5px">
+<label for="r-person" style="font-size: 13.5px; font-weight: 600">Full name</label>
+<input id="r-person" type="text" value="{{ regPerson }}" onChange="{{ onRegPerson }}" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%">
+</div>
+<div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 5px">
+<label for="r-email" style="font-size: 13.5px; font-weight: 600">Work email</label>
+<input id="r-email" type="email" value="{{ regEmail }}" onChange="{{ onRegEmail }}" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%">
+</div>
+</div>
+<sc-if value="{{ hasRegError }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; font-size: 14px; font-weight: 600; color: #A8231F">{{ regError }}</p>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 4px">
+<button onClick="{{ cancelRegister }}" style="min-height: 46px; padding: 0 18px; border-radius: 11px; border: 1px solid #CFDBD6; background: #FFFFFF; color: #0F1F1C; font-size: 14px; font-weight: 700">Cancel</button>
+<button onClick="{{ registerClinic }}" style="min-height: 46px; padding: 0 20px; border-radius: 11px; border: none; background: #0E7A68; color: #FFFFFF; font-size: 14px; font-weight: 700">Register clinic</button>
+</div>
+</div>
+<div style="flex: 2 1 260px; min-width: 0; background: #0C2B27; color: #D2E9E2; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 18px; font-weight: 800; color: #FFFFFF">What your clinic gets</h3>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<li style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FE3CF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M5 12l5 5L20 7"></path></svg>Its own queues, doctors and dashboard, separate from other clinics</li>
+<li style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FE3CF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M5 12l5 5L20 7"></path></svg>General and doctor queues with automatic queue numbers</li>
+<li style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FE3CF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M5 12l5 5L20 7"></path></svg>Patients sent to the next free doctor automatically</li>
+<li style="display: flex; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FE3CF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M5 12l5 5L20 7"></path></svg>App, WhatsApp and SMS alerts, live queue updates and a waiting-room display</li>
+</ul>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDoctorPortal }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ noDv }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 28px; font-size: 14px; color: #5A6B66">This clinic has no doctors yet. Add one from the reception portal.</p>
+</sc-if>
+<sc-if value="{{ isDocQueuePage }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 22px 28px 32px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 3 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">Your availability</h3>
+<span style="font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: {{ dv.bg }}; color: {{ dv.fg }}">{{ dv.statusLabel }}</span>
+</div>
+<div role="group" aria-label="Your availability" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #EEF3F1; border-radius: 12px">
+<sc-for list="{{ dv.avButtons }}" as="ab" hint-placeholder-count="3">
+<button onClick="{{ ab.set }}" aria-pressed="{{ ab.pressed }}" style="min-height: 48px; border-radius: 9px; border: none; font-size: 14px; font-weight: 700; background: {{ ab.bg }}; color: {{ ab.fg }}; box-shadow: {{ ab.shadow }}">{{ ab.label }}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5A6B66">{{ dv.availHelp }} {{ dv.hoursText }} · {{ dv.breakText }}.</p>
+</div>
+<div style="background: #0C2B27; color: #FFFFFF; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #8FE3CF">Current patient</span>
+<sc-if value="{{ dv.hasCurrent }}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: {{ dv.curBg }}; color: {{ dv.curFg }}">{{ dv.curStatusLabel }}</span>
+</sc-if>
+</div>
+<sc-if value="{{ dv.hasCurrent }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px">
+<span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; white-space: nowrap">{{ dv.curLabel }}</span>
+<div style="min-width: 0">
+<div style="font-size: 20px; font-weight: 700">{{ dv.curName }}</div>
+<div style="font-size: 13px; color: #A9CFC5">{{ dv.curPhone }} · {{ dv.curSince }}</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #123A34; font-size: 14px">
+<span style="color: #A9CFC5">Reason:</span><span style="flex: 1 1 160px; min-width: 0">{{ dv.curReason }}</span>
+<span style="font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: {{ dv.curLocBg }}; color: {{ dv.curLocFg }}">{{ dv.curLocText }}</span>
+</div>
+<sc-if value="{{ dv.isCalled }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button onClick="{{ dv.start }}" style="min-height: 48px; padding: 0 20px; border-radius: 11px; border: none; background: #8FE3CF; color: #0C2B27; font-size: 14px; font-weight: 800">Start consultation</button>
+<button onClick="{{ dv.recall }}" style="min-height: 48px; padding: 0 16px; border-radius: 11px; border: 1px solid #5E9A8E; background: transparent; color: #FFFFFF; font-size: 14px; font-weight: 700">Call again</button>
+<button onClick="{{ dv.skip }}" style="min-height: 48px; padding: 0 16px; border-radius: 11px; border: 1px solid #5E9A8E; background: transparent; color: #FFFFFF; font-size: 14px; font-weight: 700">Skip for now</button>
+<button onClick="{{ dv.noShow }}" style="min-height: 48px; padding: 0 16px; border-radius: 11px; border: 1px solid #C98580; background: transparent; color: #FFD9D6; font-size: 14px; font-weight: 700">Didn't show</button>
+</div>
+</sc-if>
+<sc-if value="{{ dv.isInConsult }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button onClick="{{ dv.complete }}" style="min-height: 48px; padding: 0 20px; border-radius: 11px; border: none; background: #8FE3CF; color: #0C2B27; font-size: 14px; font-weight: 800">Complete visit</button>
+</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ dv.noCurrent }}" hint-placeholder-val="{{ false }}">
+<div>
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 22px; font-weight: 800">No patient with you</div>
+<div style="font-size: 14px; color: #A9CFC5; margin-top: 4px">{{ dv.idleText }}</div>
+</div>
+</sc-if>
+</div>
+</div>
+<div style="flex: 2 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; font-weight: 600; color: #33433F">Seen today</div><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 28px; font-weight: 800">{{ dv.completedToday }}</div></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; font-weight: 600; color: #33433F">Avg. consultation</div><div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 28px; font-weight: 800">{{ dv.avgConsultText }}</div></div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 14px 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Up next in your queue</h3><span style="font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #E9F0FD; color: #1E4FA8">{{ dv.queueCount }}</span></div>
+<sc-if value="{{ dv.noQueue }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 6px 0 0; font-size: 13px; color: #5A6B66">No one has chosen you specifically right now.</p>
+</sc-if>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ dv.queue }}" as="q" hint-placeholder-count="2">
+<li style="display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 8px 0; border-top: 1px solid #EDF2F0"><span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; min-width: 52px">{{ q.label }}</span><span style="flex: 1; min-width: 0"><span style="display: block">{{ q.name }}<span style="color: #8A4506; font-size: 12.5px">{{ q.locNote }}</span></span><span style="display: block; font-size: 12.5px; color: #5A6B66">{{ q.reason }}</span></span><span style="color: #5A6B66; font-size: 12.5px">{{ q.wait }}</span></li>
+</sc-for>
+</ul>
+</div>
+<div style="background: #E2F2EE; border-radius: 16px; padding: 14px 16px; color: #0C2B27; font-size: 13.5px">
+<div style="font-weight: 800">General queue · {{ dvGeneral }} waiting</div>
+<div style="margin-top: 4px">Once your own queue is empty and you're available, the next general-queue patient is sent to you automatically.</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDocSchedPage }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 22px 28px 32px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 3 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">Working days</h3>
+<div role="group" aria-label="Working days" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ dayToggles }}" as="dt" hint-placeholder-count="7">
+<button onClick="{{ dt.toggle }}" aria-pressed="{{ dt.pressed }}" style="min-height: 44px; border-radius: 10px; font-size: 13px; font-weight: 700; border: 1px solid {{ dt.bd }}; background: {{ dt.bg }}; color: {{ dt.fg }}">{{ dt.label }}</button>
+</sc-for>
+</div>
+<h3 style="margin: 6px 0 0; font-size: 15px; font-weight: 700">Hours and break</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 5px"><label for="s-start" style="font-size: 13px; font-weight: 600">Start</label><input id="s-start" type="time" value="{{ sdStart }}" onChange="{{ onSdStart }}" style="min-height: 46px; padding: 0 10px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%"></div>
+<div style="display: flex; flex-direction: column; gap: 5px"><label for="s-end" style="font-size: 13px; font-weight: 600">End</label><input id="s-end" type="time" value="{{ sdEnd }}" onChange="{{ onSdEnd }}" style="min-height: 46px; padding: 0 10px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%"></div>
+<div style="display: flex; flex-direction: column; gap: 5px"><label for="s-bs" style="font-size: 13px; font-weight: 600">Break from</label><input id="s-bs" type="time" value="{{ sdBreakStart }}" onChange="{{ onSdBreakStart }}" style="min-height: 46px; padding: 0 10px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%"></div>
+<div style="display: flex; flex-direction: column; gap: 5px"><label for="s-be" style="font-size: 13px; font-weight: 600">Break to</label><input id="s-be" type="time" value="{{ sdBreakEnd }}" onChange="{{ onSdBreakEnd }}" style="min-height: 46px; padding: 0 10px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%"></div>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">Profile shown to patients</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="flex: 3 1 220px; display: flex; flex-direction: column; gap: 5px"><label for="s-lang" style="font-size: 13px; font-weight: 600">Languages</label><input id="s-lang" type="text" value="{{ sdLanguages }}" onChange="{{ onSdLanguages }}" placeholder="e.g. English, Malay" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%"></div>
+<div style="flex: 1 1 120px; display: flex; flex-direction: column; gap: 5px"><label for="s-years" style="font-size: 13px; font-weight: 600">Years of experience</label><input id="s-years" type="number" min="0" max="60" value="{{ sdYears }}" onChange="{{ onSdYears }}" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px"><label for="s-bio" style="font-size: 13px; font-weight: 600">About you</label><textarea id="s-bio" rows="3" value="{{ sdBio }}" onChange="{{ onSdBio }}" style="padding: 10px 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; line-height: 1.45; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%; resize: vertical"></textarea></div>
+<sc-if value="{{ hasSchedError }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; font-size: 14px; font-weight: 600; color: #A8231F">{{ schedError }}</p>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end">
+<sc-if value="{{ schedDirty }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ discardSchedule }}" style="min-height: 46px; padding: 0 18px; border-radius: 11px; border: 1px solid #CFDBD6; background: #FFFFFF; color: #0F1F1C; font-size: 14px; font-weight: 700">Discard changes</button>
+</sc-if>
+<button onClick="{{ saveSchedule }}" style="min-height: 46px; padding: 0 20px; border-radius: 11px; border: none; background: #0E7A68; color: #FFFFFF; font-size: 14px; font-weight: 700">Save changes</button>
+</div>
+</div>
+</div>
+<div style="flex: 2 1 260px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E9E6; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 15px; font-weight: 700">What patients see</h3>
+<p style="margin: 0; font-size: 13px; color: #5A6B66">Your saved schedule, shown in the patient app before they choose you.</p>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ dvWeek }}" as="wk" hint-placeholder-count="7">
+<li style="display: flex; justify-content: space-between; gap: 8px; padding: 7px 8px; border-radius: 8px; font-size: 13.5px; background: {{ wk.bg }}; font-weight: {{ wk.weight }}"><span>{{ wk.day }}</span><span style="color: {{ wk.color }}">{{ wk.hours }}</span></li>
+</sc-for>
+</ul>
+<p style="margin: 0; font-size: 12.5px; color: #5A6B66">{{ dv.breakText }}</p>
+</div>
+</div>
+</sc-if>
+</sc-if>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ showTV }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Waiting-room display" style="flex: 999 1 700px; min-width: 0; height: 860px; box-sizing: border-box; border: 12px solid #1A2522; border-radius: 22px; overflow: hidden; background: #071A17; color: #FFFFFF; display: flex; flex-direction: column; box-shadow: 0 30px 60px -30px rgba(0,0,0,0.6)">
+<div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 30px; border-bottom: 1px solid #16332E">
+<div style="display: flex; align-items: center; gap: 14px; min-width: 0">
+<span style="flex: none; width: 48px; height: 48px; border-radius: 14px; background: #134A42; display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8FE3CF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"></path><path d="M12 8.5v6M9 11.5h6"></path></svg>
+</span>
+<div style="min-width: 0">
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 26px; font-weight: 800; line-height: 1.2">{{ scName }}</div>
+<div style="font-size: 15px; color: #8FB3A9">Now serving</div>
+</div>
+</div>
+<div style="text-align: right">
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 40px; font-weight: 800; line-height: 1">{{ timeText }}</div>
+<div style="font-size: 14px; color: #8FB3A9; margin-top: 4px">{{ tvDate }}</div>
+</div>
+</div>
+<div style="flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 20px; padding: 24px 30px; overflow: hidden">
+<div style="flex: 3 1 420px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-content: start">
+<sc-for list="{{ tvDocs }}" as="tv" hint-placeholder-count="2">
+<div style="background: #0F2E29; border: 1px solid #1D453E; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+<span style="font-size: 15px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8FE3CF">{{ tv.room }}</span>
+<span style="font-size: 14px; color: #B9D3CC; text-align: right">{{ tv.name }}</span>
+</div>
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 60px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; color: {{ tv.numColor }}">{{ tv.label }}</div>
+<span style="align-self: flex-start; font-size: 15px; font-weight: 800; padding: 6px 12px; border-radius: 10px; background: {{ tv.statusBg }}; color: {{ tv.statusFg }}">{{ tv.statusText }}</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #1D453E; font-size: 15px">
+<span style="color: #8FB3A9">Next</span>
+<sc-if value="{{ tv.noNext }}" hint-placeholder-val="{{ false }}"><span style="color: #8FB3A9">–</span></sc-if>
+<sc-for list="{{ tv.next }}" as="tn" hint-placeholder-count="2"><span style="font-weight: 800; padding: 2px 10px; border-radius: 8px; background: #16403A">{{ tn.label }}</span></sc-for>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ noTvDocs }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 20px; color: #8FB3A9">No doctors are on duty right now.</p>
+</sc-if>
+</div>
+<div style="flex: 2 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #F5A524; color: #1F1300; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 15px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">Now calling</span>
+<sc-if value="{{ tvHasCalling }}" hint-placeholder-val="{{ true }}">
+<span style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 84px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; white-space: nowrap">{{ tvCallingLabel }}</span>
+<span style="font-size: 22px; font-weight: 800">Please go to {{ tvCallingRoom }}</span>
+<span style="font-size: 16px">{{ tvCallingDoctor }}</span>
+</sc-if>
+<sc-if value="{{ tvNoCalling }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 22px; font-weight: 700">Please wait for your number</span>
+</sc-if>
+</div>
+<div style="background: #0F2E29; border: 1px solid #1D453E; border-radius: 20px; padding: 18px 20px">
+<div style="font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8FE3CF">General queue · next</div>
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 28px; font-weight: 800; margin-top: 6px">{{ tvGeneralNext }}</div>
+</div>
+<div style="background: #0F2E29; border: 1px solid #1D453E; border-radius: 20px; padding: 18px 20px">
+<div style="font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8FE3CF">Average wait today</div>
+<div style="font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 28px; font-weight: 800; margin-top: 6px">{{ kAvgWait }}</div>
+</div>
+</div>
+</div>
+<div style="flex: none; display: flex; align-items: center; gap: 12px; padding: 16px 30px; background: #0E7A68; font-size: 17px; font-weight: 600">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg>
+<span>Join the queue on your phone with HealthSafe and we'll message you when it's your turn.</span>
+</div>
+</section>
+</sc-if>
+</main>
+
+<sc-if value="{{ isWalkInModal }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 40; background: rgba(12,27,24,0.5); display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box">
+<div role="dialog" aria-modal="true" aria-labelledby="wi-title" style="width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto; background: #FFFFFF; border-radius: 20px; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 30px 70px -20px rgba(0,0,0,0.5)">
+<div style="display: flex; align-items: flex-start; gap: 12px">
+<div style="flex: 1">
+<h3 id="wi-title" style="margin: 0; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 19px; font-weight: 800">New walk-in patient</h3>
+<p style="margin: 2px 0 0; font-size: 13px; color: #5A6B66">Issue a queue number for a patient at the counter.</p>
+</div>
+<button onClick="{{ closeModal }}" aria-label="Close" style="flex: none; width: 44px; height: 44px; margin: -8px -8px 0 0; border-radius: 10px; border: none; background: #F1F5F4; color: #33433F; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 5px">
+<label for="w-name" style="font-size: 13.5px; font-weight: 600">Full name</label>
+<input id="w-name" type="text" value="{{ walkName }}" onChange="{{ onWalkName }}" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%">
+</div>
+<div style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 5px">
+<label for="w-phone" style="font-size: 13.5px; font-weight: 600">Phone number</label>
+<input id="w-phone" type="tel" value="{{ walkPhone }}" onChange="{{ onWalkPhone }}" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%">
+</div>
+</div>
+<div role="group" aria-label="Queue" style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13.5px; font-weight: 600">Queue</span>
+<sc-for list="{{ walkChoices }}" as="wc" hint-placeholder-count="3">
+<button onClick="{{ wc.pick }}" aria-pressed="{{ wc.pressed }}" style="width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; text-align: left; border: 2px solid {{ wc.bd }}; background: {{ wc.bg }}; color: #0F1F1C">
+<span style="flex: none; width: 18px; height: 18px; border-radius: 999px; box-sizing: border-box; border: 2px solid {{ wc.ring }}; background: {{ wc.fill }}; box-shadow: inset 0 0 0 3px #FFFFFF"></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">{{ wc.label }}</span><span style="display: block; font-size: 12.5px; color: #5A6B66">{{ wc.sub }}</span></span>
+</button>
+</sc-for>
+</div>
+<div role="group" aria-label="Reason for visit" style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13.5px; font-weight: 600">Reason for visit</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ walkReasonChips }}" as="wr" hint-placeholder-count="6">
+<button onClick="{{ wr.pick }}" aria-pressed="{{ wr.pressed }}" style="min-height: 44px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid {{ wr.bd }}; background: {{ wr.bg }}; color: {{ wr.fg }}">{{ wr.label }}</button>
+</sc-for>
+</div>
+</div>
+<div role="group" aria-label="Send updates by" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<span style="font-size: 13.5px; font-weight: 600; margin-right: 4px">Send updates by</span>
+<sc-for list="{{ walkChannels }}" as="wch" hint-placeholder-count="2">
+<button onClick="{{ wch.pick }}" aria-pressed="{{ wch.pressed }}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid {{ wch.bd }}; background: {{ wch.bg }}; color: {{ wch.fg }}">{{ wch.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ hasWalkError }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; font-size: 13.5px; font-weight: 600; color: #A8231F">{{ walkError }}</p>
+</sc-if>
+<div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px">
+<button onClick="{{ closeModal }}" style="min-height: 46px; padding: 0 18px; border-radius: 11px; border: 1px solid #CFDBD6; background: #FFFFFF; color: #0F1F1C; font-size: 14px; font-weight: 700">Cancel</button>
+<button onClick="{{ addWalkIn }}" style="min-height: 46px; padding: 0 20px; border-radius: 11px; border: none; background: #0E7A68; color: #FFFFFF; font-size: 14px; font-weight: 700">Issue queue number</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDoctorModal }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 40; background: rgba(12,27,24,0.5); display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box">
+<div role="dialog" aria-modal="true" aria-labelledby="ad-title" style="width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; background: #FFFFFF; border-radius: 20px; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 30px 70px -20px rgba(0,0,0,0.5)">
+<div style="display: flex; align-items: flex-start; gap: 12px">
+<div style="flex: 1">
+<h3 id="ad-title" style="margin: 0; font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-size: 19px; font-weight: 800">Add a doctor</h3>
+<p style="margin: 2px 0 0; font-size: 13px; color: #5A6B66">They get their own queue and queue code at {{ scName }}. They can set their hours and profile in the doctor portal.</p>
+</div>
+<button onClick="{{ closeModal }}" aria-label="Close" style="flex: none; width: 44px; height: 44px; margin: -8px -8px 0 0; border-radius: 10px; border: none; background: #F1F5F4; color: #33433F; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px">
+<label for="nd-name" style="font-size: 13.5px; font-weight: 600">Doctor's name</label>
+<input id="nd-name" type="text" value="{{ newDocName }}" onChange="{{ onNewDocName }}" placeholder="e.g. Dr. Hana Yusof" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%">
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="flex: 2 1 180px; display: flex; flex-direction: column; gap: 5px">
+<label for="nd-spec" style="font-size: 13.5px; font-weight: 600">Specialty</label>
+<input id="nd-spec" type="text" value="{{ newDocSpec }}" onChange="{{ onNewDocSpec }}" placeholder="General Practitioner" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%">
+</div>
+<div style="flex: 1 1 100px; display: flex; flex-direction: column; gap: 5px">
+<label for="nd-room" style="font-size: 13.5px; font-weight: 600">Room</label>
+<input id="nd-room" type="text" value="{{ newDocRoom }}" onChange="{{ onNewDocRoom }}" placeholder="{{ nextRoomHint }}" style="min-height: 46px; padding: 0 12px; border-radius: 11px; border: 1px solid #A9B9B3; font-size: 15px; background: #FFFFFF; color: #0F1F1C; box-sizing: border-box; width: 100%">
+</div>
+</div>
+<sc-if value="{{ hasDocError }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; font-size: 13.5px; font-weight: 600; color: #A8231F">{{ docError }}</p>
+</sc-if>
+<div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px">
+<button onClick="{{ closeModal }}" style="min-height: 46px; padding: 0 18px; border-radius: 11px; border: 1px solid #CFDBD6; background: #FFFFFF; color: #0F1F1C; font-size: 14px; font-weight: 700">Cancel</button>
+<button onClick="{{ addDoctor }}" style="min-height: 46px; padding: 0 20px; border-radius: 11px; border: none; background: #0E7A68; color: #FFFFFF; font-size: 14px; font-weight: 700">Add doctor</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: fixed; right: 24px; bottom: 24px; z-index: 50; max-width: 380px; display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 14px; background: #0F1F1C; color: #FFFFFF; font-size: 14px; box-shadow: 0 20px 40px -16px rgba(0,0,0,0.55)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FE3CF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12l5 5L20 7"></path></svg>
+<span>{{ toastText }}</span>
+</div>
+</sc-if>
+</div>
+</script>
+<script src="js/preact.umd.js"></script>
+<script src="js/dc-lite.js"></script>
+<script src="js/healthsafe.js"></script>
+<script>DCLite.mount(Component, document.getElementById('hs-template').textContent, document.getElementById('app'));</script>
+</body>
+</html>
